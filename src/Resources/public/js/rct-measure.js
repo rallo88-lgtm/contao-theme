@@ -50,6 +50,8 @@
       var w = img.clientWidth, luecke = Math.max(0, img.getBoundingClientRect().left - ruler.getBoundingClientRect().right);
       if (!w) return;
       if (!el.classList.contains('side-left')) luecke = Math.max(0, ruler.getBoundingClientRect().left - img.getBoundingClientRect().right);
+      el.style.setProperty('--rm-luft-oben', box.top.toFixed(4));    // Luft im Bild als Anteil – z. B. um das Teil auf den Boden zu stellen
+      el.style.setProperty('--rm-luft-unten', box.bot.toFixed(4));
       ruler.style.setProperty('--rm-top', (box.top * 100).toFixed(2) + '%');
       ruler.style.setProperty('--rm-bot', (box.bot * 100).toFixed(2) + '%');
       ruler.style.setProperty('--rm-ext-top', Math.round(luecke + box.oben * w - 4) + 'px');
