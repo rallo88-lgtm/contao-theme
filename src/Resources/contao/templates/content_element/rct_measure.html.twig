@@ -1,0 +1,45 @@
+{#
+  RCT – rct_measure.html.twig (v1.7.42)
+  Maß-Bild: freigestelltes Bild + senkrechtes Maßband (0 unten, Maß oben), optional Gewicht
+  und Begleittext im Hero-Look (gleiche Klassen wie rct_hero → gleicher Stil, aber h2/h3).
+  rct-measure.js legt das Band auf den echten Umriss (Alphakanal) und lässt die Zahl hochzählen,
+  sobald das Element sichtbar bzw. sein Slide aktiv wird.
+#}
+{% extends '@Contao/content_element/_base.html.twig' %}
+
+{% block content %}
+{% set hasText = overline or headline or headline2 or text %}
+{% set kindLabel = kind == 'dia' ? 'Ø' : rct_t('measure_' ~ kind) %}
+<div class="rct-measure side-{{ side }}{{ hasText ? ' has-text' }}">
+  {% if hasText %}
+  <div class="rct-measure__text rct-hero-text">
+    {% if overline %}<div class="rct-hero-overline">{{ overline }}</div>{% endif %}
+    {% if headline or headline2 %}
+    <{{ hlTag }} class="rct-hero-headline{{ headline2 ? ' has-line2' }}">{{ headline|raw }}{% if headline2 %}<span class="rct-hero-headline2">{{ headline2|raw }}</span>{% endif %}</{{ hlTag }}>
+    {% endif %}
+    {% if text %}<div class="rct-hero-body">{{ text|raw }}</div>{% endif %}
+  </div>
+  {% endif %}
+
+  <figure class="rct-measure__figure">
+    <div class="rct-measure__stage">
+      {% if src %}<img class="rct-measure__img" src="{{ src }}" alt="{{ alt }}"{% if imgW and imgH %} width="{{ imgW }}" height="{{ imgH }}"{% endif %} decoding="async">{% endif %}
+      {% if value %}
+      <div class="rct-measure__ruler" aria-hidden="true">
+        <div class="rct-measure__scale">
+          {% for t in ticks %}<span class="rct-measure__tick{{ t.major ? ' is-major' }}" style="bottom:{{ t.pos }}%">{% if t.label %}<i>{{ t.label }}</i>{% endif %}</span>{% endfor %}
+          <span class="rct-measure__tick is-major is-zero" style="bottom:0"><i>0</i></span>
+        </div>
+        <div class="rct-measure__mark">
+          <b><em>{{ kindLabel }}</em> <span class="rct-measure__num" data-to="{{ value }}">{{ valueText }}</span> mm</b>
+          {% if weight %}<small>{{ weight }}</small>{% endif %}
+        </div>
+      </div>
+      {% endif %}
+      {% if weight and not value %}<div class="rct-measure__badge" aria-hidden="true">{{ weight }}</div>{% endif %}
+    </div>
+    {% if value or weight %}<span class="rct-measure__sr">{% if value %}{{ kindLabel }} {{ valueText }} mm{% endif %}{% if value and weight %} · {% endif %}{% if weight %}{{ rct_t('measure_weight') }} {{ weight }}{% endif %}</span>{% endif %}
+    {% if caption %}<figcaption>{{ caption|raw }}</figcaption>{% endif %}
+  </figure>
+</div>
+{% endblock %}

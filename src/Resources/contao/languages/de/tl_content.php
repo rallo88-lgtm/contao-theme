@@ -288,3 +288,10 @@ $GLOBALS['TL_LANG']['tl_content']['rct_emitter_natural_start']     = ['Natürlic
 $GLOBALS['TL_LANG']['tl_content']['rct_emitter_fadeout']           = ['Fadeout', 'Partikel werden transparent'];
 $GLOBALS['TL_LANG']['tl_content']['rct_emitter_new_on']            = ['Spawn-Intervall (ms)', 'Niedrig = dichter Effekt'];
 $GLOBALS['TL_LANG']['tl_content']['rct_emitter_pool_size']         = ['Pool Size', 'Max. gleichzeitig sichtbare Partikel'];
+
+
+// RCT Maß-Bild (v1.7.42)
+$GLOBALS['TL_LANG']['CTE']['rct_measure']                  = ['RCT Maß-Bild', 'Freigestelltes Bild mit senkrechtem Maßband (Ø/Höhe/Länge/Breite), optional Gewicht und Begleittext – z. B. für Werkstücke im Inhaltsslider'];
+$GLOBALS['TL_LANG']['tl_content']['measure_image_legend']  = 'Bild';
+$GLOBALS['TL_LANG']['tl_content']['measure_legend']        = 'Maß & Gewicht';
+$GLOBALS['TL_LANG']['tl_content']['measure_text_legend']   = 'Begleittext (z. B. links neben dem Slider)';

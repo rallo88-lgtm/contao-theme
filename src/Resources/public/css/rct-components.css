@@ -7380,3 +7380,155 @@ html[data-theme="sparta"] .rct-pricing.style-light .rct-pricing-btn.btn-highligh
   .rct-testi-quote { flex: 1; }
   .swiper:has(.content-rct-testimonial) > :is(.swiper-button-prev, .swiper-button-next) { display: none; }
 }
+
+/* ==========================================================================
+   RCT Maß-Bild (rct_measure, v1.7.42)
+   Bild + senkrechtes Maßband im Stil einer technischen Zeichnung. rct-measure.js setzt
+   --rm-top/--rm-bot (Umriss aus dem Alphakanal, % der Bildhöhe) und --rm-ext (px bis
+   zum Umriss) und schaltet .is-measured, sobald das Element sichtbar/aktiv ist.
+   ========================================================================== */
+.rct-measure {
+  --rm-color: var(--rct-shell-text, #fff);
+  --rm-accent: var(--rct-accent);
+  --rm-gap: 84px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+  align-items: center;
+}
+@media (min-width: 900px) {
+  .rct-measure.has-text { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; }
+}
+.rct-measure__text .rct-hero-body { margin-bottom: 0; }
+.rct-measure__figure { position: relative; margin: 0; display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.rct-measure__stage { position: relative; display: inline-block; max-width: 100%; }
+.side-left  > .rct-measure__figure .rct-measure__stage { padding-left: var(--rm-gap); }
+.side-right > .rct-measure__figure .rct-measure__stage { padding-right: var(--rm-gap); }
+.rct-measure__img { display: block; max-width: 100%; height: auto; }
+
+.rct-measure__ruler {
+  position: absolute;
+  top: var(--rm-top, 0%);
+  bottom: var(--rm-bot, 0%);
+  width: calc(var(--rm-gap) - 20px);
+  color: var(--rm-color);
+  pointer-events: none;
+}
+.side-left  .rct-measure__ruler { left: 0; }
+.side-right .rct-measure__ruler { right: 0; }
+
+/* Skala: wächst von unten nach oben (clip, damit die Zahlen nicht gestaucht werden) */
+.rct-measure__scale {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(100% 0 0 0);
+  transition: clip-path 1.1s cubic-bezier(.2, .7, .2, 1);
+}
+.side-left  .rct-measure__scale { border-right: 1.5px solid currentColor; }
+.side-right .rct-measure__scale { border-left: 1.5px solid currentColor; }
+.rct-measure.is-measured .rct-measure__scale { clip-path: inset(-2em -4em -2em -4em); }
+
+.rct-measure__tick {
+  position: absolute;
+  width: 6px;
+  height: 1px;
+  background: currentColor;
+  opacity: .45;
+}
+.side-left  .rct-measure__tick { right: 0; }
+.side-right .rct-measure__tick { left: 0; }
+.rct-measure__tick.is-major { width: 13px; opacity: .9; }
+.rct-measure__tick i {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  font-family: var(--rct-font-mono);
+  font-size: 11px;
+  font-style: normal;
+  letter-spacing: .04em;
+  white-space: nowrap;
+  opacity: .85;
+}
+.side-left  .rct-measure__tick i { right: 19px; }
+.side-right .rct-measure__tick i { left: 19px; }
+
+/* Maßhilfslinien oben (Maß) und unten (0) bis an den Umriss */
+.rct-measure__ruler::before,
+.rct-measure__ruler::after {
+  content: "";
+  position: absolute;
+  border-top: 1px dashed currentColor;
+  opacity: 0;
+  transition: opacity .5s ease;
+}
+.rct-measure__ruler::before { top: 0;    width: var(--rm-ext-top, 28px); }
+.rct-measure__ruler::after  { bottom: 0; width: var(--rm-ext-bot, 28px); }
+.side-left  .rct-measure__ruler::before,
+.side-left  .rct-measure__ruler::after { left: 100%; }
+.side-right .rct-measure__ruler::before,
+.side-right .rct-measure__ruler::after { right: 100%; }
+.rct-measure.is-measured .rct-measure__ruler::after { opacity: .45; }
+.rct-measure.is-measured .rct-measure__ruler::before { opacity: .8; transition-delay: .9s; }
+
+/* Maßangabe oben am Band */
+.rct-measure__mark {
+  position: absolute;
+  bottom: 100%;
+  margin-bottom: 12px;
+  white-space: nowrap;
+  font-family: var(--rct-font-headline);
+  line-height: 1.15;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity .5s ease .7s, transform .5s ease .7s;
+}
+.side-left  .rct-measure__mark { right: 0; transform-origin: right bottom; text-align: right; }
+.side-right .rct-measure__mark { left: 0; text-align: left; }
+.rct-measure.is-measured .rct-measure__mark { opacity: 1; transform: none; }
+.rct-measure__mark b { display: block; font-size: 18px; font-weight: 700; }
+.rct-measure__mark em { font-style: normal; color: var(--rm-accent); }
+.rct-measure__num { font-variant-numeric: tabular-nums; }
+.rct-measure__mark small { display: block; margin-top: 2px; font-family: var(--rct-font-mono); font-size: 12px; letter-spacing: .06em; opacity: .7; }
+/* Leuchtpunkt am oberen Ende */
+.rct-measure__mark::after {
+  content: "";
+  position: absolute;
+  bottom: -15px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--rm-accent);
+  box-shadow: 0 0 10px 2px var(--rm-accent);
+}
+.side-left  .rct-measure__mark::after { right: -3.5px; }
+.side-right .rct-measure__mark::after { left: -3.5px; }
+
+.rct-measure__badge {
+  position: absolute;
+  top: 0;
+  right: 0;
+  padding: 4px 10px;
+  font-family: var(--rct-font-mono);
+  font-size: 12px;
+  letter-spacing: .06em;
+  color: var(--rm-color);
+  border: 1px solid currentColor;
+  opacity: .8;
+}
+.rct-measure__sr {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.rct-measure figcaption { margin-top: 14px; text-align: center; }
+
+@media (max-width: 640px) {
+  .rct-measure { --rm-gap: 64px; }
+  .rct-measure__tick i { font-size: 10px; }
+  .rct-measure__mark b { font-size: 15px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rct-measure__scale, .rct-measure__mark, .rct-measure__ruler::before, .rct-measure__ruler::after { transition: none !important; }
+}

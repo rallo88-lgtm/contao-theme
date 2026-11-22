@@ -2082,3 +2082,88 @@ $GLOBALS['TL_DCA']['tl_content']['fields']['rct_glow_card_link_target'] = [
     'inputType' => 'checkbox',
     'eval'      => ['tl_class' => 'w50 m12'],
 ];
+
+
+// ============================================================
+// RCT Maß-Bild (v1.7.42) – Bild + senkrechtes Maßband, optional Gewicht + Begleittext
+// ============================================================
+
+$GLOBALS['TL_DCA']['tl_content']['palettes']['rct_measure'] =
+    '{type_legend},type;{measure_image_legend},rct_measure_image,rct_measure_alt,rct_measure_caption;{measure_legend},rct_measure_value,rct_measure_kind,rct_measure_weight,rct_measure_side;{measure_text_legend:hide},rct_measure_overline,rct_measure_hl_tag,rct_measure_headline,rct_measure_headline2,rct_measure_text;{expert_legend:hide},cssID;{invisible_legend:hide},invisible,start,stop';
+
+// Bild als eigene Spalte (fileTree-Relation), alles andere ohne 'sql' → jsonData
+$GLOBALS['TL_DCA']['tl_content']['fields']['rct_measure_image'] = [
+    'label'     => ['Bild', 'Freigestelltes Bild (PNG/WebP/AVIF mit Transparenz). Das Maßband misst den sichtbaren Umriss, nicht den Bildrand.'],
+    'inputType' => 'fileTree',
+    'eval'      => ['filesOnly' => true, 'extensions' => 'png,webp,avif,jpg,jpeg', 'fieldType' => 'radio', 'mandatory' => true, 'tl_class' => 'clr'],
+    'sql'       => "binary(16) NULL",
+];
+
+$GLOBALS['TL_DCA']['tl_content']['fields']['rct_measure_alt'] = [
+    'label'     => ['Alternativtext', 'Beschreibung des Bildes für Screenreader und Suchmaschinen'],
+    'inputType' => 'text',
+    'eval'      => ['maxlength' => 255, 'tl_class' => 'w50'],
+];
+
+$GLOBALS['TL_DCA']['tl_content']['fields']['rct_measure_caption'] = [
+    'label'     => ['Bildunterschrift', 'Optional. Enter = Zeilenumbruch; erlaubt: &lt;br&gt;, &lt;strong&gt;, &lt;em&gt;'],
+    'inputType' => 'textarea',
+    'eval'      => ['style' => 'height:80px', 'tl_class' => 'clr', 'allowHtml' => true],
+];
+
+$GLOBALS['TL_DCA']['tl_content']['fields']['rct_measure_value'] = [
+    'label'     => ['Maß (mm)', 'Ganze Millimeter, z. B. 1650. Leer = kein Maßband.'],
+    'inputType' => 'text',
+    'eval'      => ['rgxp' => 'natural', 'maxlength' => 7, 'tl_class' => 'w50'],
+];
+
+$GLOBALS['TL_DCA']['tl_content']['fields']['rct_measure_kind'] = [
+    'label'     => ['Maß-Art', 'Steht vor der Zahl am Maßband'],
+    'inputType' => 'select',
+    'options'   => ['dia' => 'Ø Durchmesser', 'height' => 'Höhe', 'length' => 'Länge', 'width' => 'Breite'],
+    'eval'      => ['tl_class' => 'w50'],
+];
+
+$GLOBALS['TL_DCA']['tl_content']['fields']['rct_measure_weight'] = [
+    'label'     => ['Gewicht (kg)', 'Optional, z. B. 2400 oder 85,5. Ab 1000 kg automatisch in Tonnen (2,4 t).'],
+    'inputType' => 'text',
+    'eval'      => ['maxlength' => 12, 'tl_class' => 'w50'],
+];
+
+$GLOBALS['TL_DCA']['tl_content']['fields']['rct_measure_side'] = [
+    'label'     => ['Maßband-Seite', 'Auf welcher Seite des Bildes das Maßband steht'],
+    'inputType' => 'select',
+    'options'   => ['left' => 'Links', 'right' => 'Rechts'],
+    'eval'      => ['tl_class' => 'w50'],
+];
+
+$GLOBALS['TL_DCA']['tl_content']['fields']['rct_measure_overline'] = [
+    'label'     => ['Overline', 'Kleiner Text über der Überschrift, z. B. Werkstück · Planscheibe'],
+    'inputType' => 'text',
+    'eval'      => ['maxlength' => 128, 'tl_class' => 'w50'],
+];
+
+$GLOBALS['TL_DCA']['tl_content']['fields']['rct_measure_hl_tag'] = [
+    'label'     => ['Überschrift-Ebene', 'h2 (Standard) oder h3 – die h1 bleibt dem Hero vorbehalten'],
+    'inputType' => 'select',
+    'options'   => ['h2' => 'h2', 'h3' => 'h3'],
+    'eval'      => ['tl_class' => 'w50'],
+];
+
+$GLOBALS['TL_DCA']['tl_content']['fields']['rct_measure_headline'] = [
+    'label'     => ['Überschrift', '&lt;em&gt;Wort&lt;/em&gt; = Akzentfarbe'],
+    'inputType' => 'text',
+    'eval'      => ['maxlength' => 255, 'tl_class' => 'clr long'],
+];
+
+$GLOBALS['TL_DCA']['tl_content']['fields']['rct_measure_headline2'] = [
+    'label'     => ['Überschrift 2', 'Optionale zweite Zeile (eigene Farbe wie beim Hero)'],
+    'inputType' => 'text',
+    'eval'      => ['maxlength' => 255, 'tl_class' => 'clr long'],
+];
+
+$GLOBALS['TL_DCA']['tl_content']['fields']['rct_measure_text'] = [
+    'label'     => ['Begleittext', 'Optional. Enter = Zeilenumbruch; erlaubt: &lt;br&gt;, &lt;strong&gt;, &lt;em&gt;'],
+    'inputType' => 'textarea',
+    'eval'      => ['style' => 'height:100px', 'tl_class' => 'clr', 'allowHtml' => true],
+];
