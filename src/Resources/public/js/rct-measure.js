@@ -94,8 +94,11 @@
     var neu = [].slice.call(document.querySelectorAll('.rct-measure')).filter(function (el) { return alle.indexOf(el) < 0; });
     if (!neu.length) return;
     var io = window.IntersectionObserver ? new IntersectionObserver(function (es) {
-      es.forEach(function (e) { sichtbar.set(e.target, e.isIntersecting); }); pruefen();
-    }, { threshold: 0.35 }) : null;
+      es.forEach(function (e) {   // sichtbar = gut ein Drittel des Elements ODER des Fensters (große Elemente erreichen nie 35 %)
+        sichtbar.set(e.target, e.isIntersecting && (e.intersectionRatio >= 0.35 || e.intersectionRect.height >= innerHeight * 0.3));
+      });
+      pruefen();
+    }, { threshold: [0, 0.1, 0.2, 0.35, 0.5, 0.75, 1] }) : null;
     neu.forEach(function (el) {
       alle.push(el);
       umriss(el);

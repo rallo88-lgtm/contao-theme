@@ -7482,8 +7482,9 @@ html[data-theme="sparta"] .rct-pricing.style-light .rct-pricing-btn.btn-highligh
   transform: translateY(6px);
   transition: opacity .5s ease .7s, transform .5s ease .7s;
 }
-.side-left  .rct-measure__mark { right: 0; transform-origin: right bottom; text-align: right; }
-.side-right .rct-measure__mark { left: 0; text-align: left; }
+/* Angabe steht vom Band zum Werkstück hin (über der Maßhilfslinie) – wird so in keinem Slider-Rand abgeschnitten */
+.side-left  .rct-measure__mark { left: 100%; margin-left: -1px; text-align: left; }
+.side-right .rct-measure__mark { right: 100%; margin-right: -1px; text-align: right; }
 .rct-measure.is-measured .rct-measure__mark { opacity: 1; transform: none; }
 .rct-measure__mark b { display: block; font-size: 18px; font-weight: 700; }
 .rct-measure__mark em { font-style: normal; color: var(--rm-accent); }
@@ -7500,8 +7501,8 @@ html[data-theme="sparta"] .rct-pricing.style-light .rct-pricing-btn.btn-highligh
   background: var(--rm-accent);
   box-shadow: 0 0 10px 2px var(--rm-accent);
 }
-.side-left  .rct-measure__mark::after { right: -3.5px; }
-.side-right .rct-measure__mark::after { left: -3.5px; }
+.side-left  .rct-measure__mark::after { left: -3.5px; }
+.side-right .rct-measure__mark::after { right: -3.5px; }
 
 .rct-measure__badge {
   position: absolute;
