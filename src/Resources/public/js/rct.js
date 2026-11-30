@@ -434,7 +434,19 @@
        5. DOTS-ANIMATION
     ------------------------------------------------------------------ */
 
-    const rctCanvasEnabled = window.rctCanvasEnabled !== false;
+    // v1.7.45 (PageSpeed): Rechner ohne Grafikbeschleunigung (Software-WebGL: SwiftShader/llvmpipe – Lighthouse, alte Büro-PCs, VMs)
+    // rechnen den Shader-Hintergrund auf dem Prozessor → Seite blockiert sekundenlang. Dort bleibt der ruhige CSS-Hintergrund.
+    const rctSoftwareGL = (function () {
+      try {
+        const c = document.createElement('canvas').getContext('webgl');
+        if (!c) return false;   // gar kein WebGL: wie bisher (MiniGl kommt damit klar)
+        const dbg = c.getExtension('WEBGL_debug_renderer_info');
+        const r = String(c.getParameter(dbg ? dbg.UNMASKED_RENDERER_WEBGL : c.RENDERER) || '');
+        const lose = c.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext();   // Test-Kontext sofort freigeben
+        return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(r);
+      } catch (e) { return false; }
+    })();
+    const rctCanvasEnabled = window.rctCanvasEnabled !== false && !rctSoftwareGL;
     const rctDotsEnabled   = window.rctDotsEnabled   !== false;
     const rctAuroraSpeed   = typeof window.rctAuroraSpeed === 'number' ? window.rctAuroraSpeed : 1.0;
 
@@ -460,11 +472,17 @@
         }
       }
 
+      // v1.7.45 (PageSpeed/Akku): nur rechnen, solange sich Punkte bewegen – vorher wurden ~800 Punkte in JEDEM Bild neu
+      // gezeichnet, auch wenn alles stillstand. Mausbewegung, Größenänderung oder Farbwechsel wecken die Animation wieder.
+      let dotsLaeuft = false;
+      function weckeDots() { if (!dotsLaeuft) { dotsLaeuft = true; requestAnimationFrame(animateDots); } }
+
       function animateDots() {
         dctx.clearRect(0, 0, dotsState.width, dotsState.height);
         dctx.fillStyle = dotsState.dotColor;
         dctx.beginPath();
         const maxDistSq = 130 * 130;
+        let bewegt = false;
         for (let i = 0; i < dotsState.dots.length; i++) {
           const d  = dotsState.dots[i];
           const dx = dotsState.mouse.x - d.x;
@@ -480,26 +498,29 @@
           d.vy += (d.by - d.y) * 0.12;
           d.vx *= 0.8; d.vy *= 0.8;
           d.x  += d.vx; d.y  += d.vy;
+          if (!bewegt && (Math.abs(d.vx) > 0.01 || Math.abs(d.vy) > 0.01)) bewegt = true;
           dctx.moveTo(d.x + 1.1, d.y);
           dctx.arc(d.x, d.y, 1.1, 0, Math.PI * 2);
         }
         dctx.fill();
-        requestAnimationFrame(animateDots);
+        if (bewegt) requestAnimationFrame(animateDots); else dotsLaeuft = false;   // Ruhe: letztes Bild bleibt stehen
       }
 
       window.addEventListener('mousemove', function (e) {
         dotsState.mouse.x = e.clientX;
         dotsState.mouse.y = e.clientY;
+        weckeDots();
       });
-      window.addEventListener('resize', resizeDots);
+      window.addEventListener('resize', function () { resizeDots(); weckeDots(); });
       resizeDots();
-      requestAnimationFrame(animateDots);
+      weckeDots();
 
       window.updateDotColor = function () {
         dotsState.dotColor =
           getComputedStyle(document.documentElement)
             .getPropertyValue('--rct-bg-dots').trim() ||
           'rgba(255,255,255,0.45)';
+        weckeDots();   // neue Farbe sofort zeichnen
       };
       window.updateDotColor();
     }

@@ -2,9 +2,10 @@
 
 <a href="{{ logoUrl }}" class="rct-header-logo-link{% if hideMobile %} rct-logo-hide-mobile{% endif %}" aria-label="{{ altText }}"{% if rct_visibility is defined and rct_visibility and rct_visibility != 'both' %} data-rct-visibility="{{ rct_visibility }}"{% endif %}>
   {% if logoImage %}
-    <img src="{{ logoImage }}" alt="{{ altText }}" loading="lazy" class="rct-logo-head{% if logoImageMobile %} rct-logo-img-desktop{% endif %}" style="height:auto;display:block">
+    {# v1.7.45: Header-Logo nie lazy (steht ganz oben) + echte Maße → kein Springen des Headers beim Laden (PageSpeed: Layout Shift) #}
+    <img src="{{ logoImage }}" alt="{{ altText }}"{% if logoSize is defined and logoSize %} width="{{ logoSize[0] }}" height="{{ logoSize[1] }}"{% endif %} decoding="async" class="rct-logo-head{% if logoImageMobile %} rct-logo-img-desktop{% endif %}" style="height:auto;width:auto;display:block">
     {% if logoImageMobile %}
-      <img src="{{ logoImageMobile }}" alt="{{ altText }}" loading="lazy" class="rct-logo-img-mobile" style="height:auto;display:block">
+      <img src="{{ logoImageMobile }}" alt="{{ altText }}"{% if logoSizeMobile is defined and logoSizeMobile %} width="{{ logoSizeMobile[0] }}" height="{{ logoSizeMobile[1] }}"{% endif %} decoding="async" class="rct-logo-img-mobile" style="height:auto;width:auto;display:block">
     {% endif %}
   {% else %}
     {{ include('@Contao/_rct_logo_head.html.twig',   { aria_label: altText }) }}

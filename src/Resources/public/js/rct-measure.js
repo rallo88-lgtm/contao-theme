@@ -1,4 +1,4 @@
-/* RCT Maß-Bild (rct_measure, v1.7.42)
+/* RCT Maß-Bild (rct_measure, v1.7.45 – Umriss-Messung im Hintergrund)
    1. Umriss: liest den Alphakanal des Bildes (verkleinert) und legt das Maßband exakt
       von der Unterkante bis zur Oberkante des sichtbaren Werkstücks (--rm-top/--rm-bot),
       die gestrichelten Maßhilfslinien reichen bis an den Umriss (--rm-ext-*).
@@ -19,13 +19,35 @@
     var img = el.querySelector('.rct-measure__img'), ruler = el.querySelector('.rct-measure__ruler');
     if (!img || !ruler) return;
     var box = null;   // Umriss in Bildanteilen 0..1
+    // v1.7.45 (PageSpeed): Das große Werkstückbild NICHT mehr im Hauptthread entpacken (drawImage auf das volle AVIF kostete
+    // ~100 ms pro Bild). img.decode() entpackt im Hintergrund, createImageBitmap verkleinert asynchron auf 120 px –
+    // für den Umriss reicht das kleine Bild. Erst wenn der Browser Luft hat (nach „load“, im Leerlauf). Ältere Browser: wie bisher.
+    function spaeter(fn) {
+      function los() { if (window.requestIdleCallback) requestIdleCallback(fn, { timeout: 1500 }); else setTimeout(fn, 200); }
+      if (document.readyState === 'complete') los(); else window.addEventListener('load', los, { once: true });
+    }
     function messen() {
-      try {
-        var W = 120, H = Math.max(8, Math.round(W * img.naturalHeight / img.naturalWidth));
+      var W = 120, H = Math.max(8, Math.round(W * img.naturalHeight / img.naturalWidth));
+      function pixel(quelle) {
         var c = document.createElement('canvas'); c.width = W; c.height = H;
         var x = c.getContext('2d', { willReadFrequently: true });
-        x.drawImage(img, 0, 0, W, H);
-        var d = x.getImageData(0, 0, W, H).data, top = -1, bot = -1, X, Y;
+        x.drawImage(quelle, 0, 0, W, H);
+        return x.getImageData(0, 0, W, H).data;
+      }
+      if (window.createImageBitmap && img.decode) {
+        img.decode().then(function () {
+          return createImageBitmap(img, { resizeWidth: W, resizeHeight: H, resizeQuality: 'low' });
+        }).then(function (bm) {
+          var d = pixel(bm); if (bm.close) bm.close(); auswerten(d);
+        }).catch(function () { try { auswerten(pixel(img)); } catch (e) { /* fremde Herkunft o. ä. */ } });
+      } else {
+        try { auswerten(pixel(img)); } catch (e) { /* fremde Herkunft o. ä. */ }
+      }
+      function auswerten(d) { umrissAus(d, W, H); }
+    }
+    function umrissAus(d, W, H) {
+      try {
+        var top = -1, bot = -1, X, Y;
         function voll(xx, yy) { return d[(yy * W + xx) * 4 + 3] > 40; }
         for (Y = 0; Y < H && top < 0; Y++) for (X = 0; X < W; X++) if (voll(X, Y)) { top = Y; break; }
         for (Y = H - 1; Y >= 0 && bot < 0; Y--) for (X = 0; X < W; X++) if (voll(X, Y)) { bot = Y; break; }
@@ -57,7 +79,7 @@
       ruler.style.setProperty('--rm-ext-top', Math.round(luecke + box.oben * w - 4) + 'px');
       ruler.style.setProperty('--rm-ext-bot', Math.round(luecke + box.unten * w - 4) + 'px');
     }
-    if (img.complete && img.naturalWidth) messen(); else img.addEventListener('load', messen, { once: true });
+    if (img.complete && img.naturalWidth) spaeter(messen); else img.addEventListener('load', function () { spaeter(messen); }, { once: true });
     if (window.ResizeObserver) new ResizeObserver(setzen).observe(img);
   }
 
