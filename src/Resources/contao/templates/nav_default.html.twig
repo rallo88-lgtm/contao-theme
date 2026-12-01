@@ -1,7 +1,9 @@
 <ul class="{{ level }}">
     {% for item in items %}
         {% if item.isActive %}
+            {# href auch beim aktiven Punkt: Lighthouse-SEO „Link kann nicht gecrawlt werden“ (01.12.2026) #}
             <li class="{{ item.class }}"><a{{ attrs()
+                    .set('href', item.href)
                     .addClass(item.class)
                     .set('aria-current', 'page')
                     .set('aria-haspopup', true, item.subitems|default)
