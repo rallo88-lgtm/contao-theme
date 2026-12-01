@@ -10,11 +10,15 @@ var klaroConfig = {
   acceptAll: true,
   hideDeclineAll: false,
   lang: 'de',
+  // Der Hinweis verweist per aria-labelledby auf #id-cookie-title – die Überschrift baut Klaro nur mit
+  // showNoticeTitle + consentNotice.title (sonst Lighthouse: „dialog ohne Namen“). Optisch versteckt per CSS (01.12.2026).
+  showNoticeTitle: true,
 
   translations: {
     de: {
       privacyPolicyUrl: '/datenschutz',
       consentNotice: {
+        title: 'Datenschutzeinstellungen',
         description: 'Diese Website lädt externe Inhalte (Karten, Videos). Bitte stimme zu, um sie anzuzeigen. {purposes}',
         learnMore: 'Auswahl anpassen',
       },

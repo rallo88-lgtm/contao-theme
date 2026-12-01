@@ -2118,6 +2118,11 @@
   padding: 1rem 1.5rem !important;
 }
 .klaro .cn-body { color: var(--rct-shell-text) !important; }
+/* Titel nur für Screenreader/Agenten (Dialog-Name), Leiste sieht aus wie vorher – 01.12.2026 */
+.klaro .cookie-notice #id-cookie-title {
+  position: absolute !important; width: 1px !important; height: 1px !important; margin: -1px !important;
+  padding: 0 !important; overflow: hidden !important; clip: rect(0 0 0 0) !important; white-space: nowrap !important; border: 0 !important;
+}
 .klaro .cn-body p,
 .klaro .cn-body .cn-changes {
   color: var(--rct-shell-muted) !important;
