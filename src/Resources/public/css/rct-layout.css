@@ -863,7 +863,7 @@ nav.mod_breadcrumb ul {
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--rct-shell-muted);
-  opacity: 0.55;
+  opacity: 0.75; /* war 0.55 → Lighthouse-Kontrast zu gering (01.12.2026) */
   transition: opacity 0.15s ease;
 }
 
@@ -2338,6 +2338,8 @@ body.rct-right-open #right {
 .bottom-copy a,
 .rct-footer-copy a {
   color: inherit;
+  text-decoration: underline; /* Links nicht nur per Farbe erkennbar (Lighthouse, 01.12.2026) */
+  text-underline-offset: 2px;
   transition: color 0.15s var(--rct-transition-type);
 }
 .bottom-copy a:hover,
