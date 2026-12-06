@@ -29,3 +29,8 @@ $GLOBALS['TL_LANG']['CTE']['rct_measure']                  = ['RCT Measure image
 $GLOBALS['TL_LANG']['tl_content']['measure_image_legend']  = 'Image';
 $GLOBALS['TL_LANG']['tl_content']['measure_legend']        = 'Size & weight';
 $GLOBALS['TL_LANG']['tl_content']['measure_text_legend']   = 'Text (e.g. next to the slider)';
+
+$GLOBALS['TL_LANG']['CTE']['rct_compare']                  = ['RCT Before/after', 'Two images on top of each other with a draggable divider – e.g. before and after'];
+$GLOBALS['TL_LANG']['tl_content']['compare_before_legend'] = 'Before (left)';
+$GLOBALS['TL_LANG']['tl_content']['compare_after_legend']  = 'After (right)';
+$GLOBALS['TL_LANG']['tl_content']['compare_legend']        = 'Divider & caption';

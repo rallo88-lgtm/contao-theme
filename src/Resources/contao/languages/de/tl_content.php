@@ -295,3 +295,8 @@ $GLOBALS['TL_LANG']['CTE']['rct_measure']                  = ['RCT Maß-Bild', '
 $GLOBALS['TL_LANG']['tl_content']['measure_image_legend']  = 'Bild';
 $GLOBALS['TL_LANG']['tl_content']['measure_legend']        = 'Maß & Gewicht';
 $GLOBALS['TL_LANG']['tl_content']['measure_text_legend']   = 'Begleittext (z. B. links neben dem Slider)';
+
+$GLOBALS['TL_LANG']['CTE']['rct_compare']                  = ['RCT Vorher/Nachher', 'Zwei Bilder übereinander mit verschiebbarem Regler – z. B. Zustand vorher und nachher'];
+$GLOBALS['TL_LANG']['tl_content']['compare_before_legend'] = 'Vorher (links)';
+$GLOBALS['TL_LANG']['tl_content']['compare_after_legend']  = 'Nachher (rechts)';
+$GLOBALS['TL_LANG']['tl_content']['compare_legend']        = 'Regler & Bildunterschrift';

@@ -2167,3 +2167,62 @@ $GLOBALS['TL_DCA']['tl_content']['fields']['rct_measure_text'] = [
     'inputType' => 'textarea',
     'eval'      => ['style' => 'height:100px', 'tl_class' => 'clr', 'allowHtml' => true],
 ];
+
+
+// ============================================================
+// RCT Vorher/Nachher (v1.7.52) – zwei Bilder, senkrechter Regler dazwischen
+// ============================================================
+
+$GLOBALS['TL_DCA']['tl_content']['palettes']['rct_compare'] =
+    '{type_legend},type;{compare_before_legend},rct_compare_before,rct_compare_before_label,rct_compare_before_alt;{compare_after_legend},rct_compare_after,rct_compare_after_label,rct_compare_after_alt;{compare_legend},rct_compare_start,rct_compare_caption;{expert_legend:hide},cssID;{invisible_legend:hide},invisible,start,stop';
+
+// Bilder als eigene Spalten (fileTree-Relation), alles andere ohne 'sql' → jsonData
+$GLOBALS['TL_DCA']['tl_content']['fields']['rct_compare_before'] = [
+    'label'     => ['Vorher-Bild', 'Liegt links vom Regler. Am besten gleicher Ausschnitt und gleiches Seitenverhältnis wie das Nachher-Bild.'],
+    'inputType' => 'fileTree',
+    'eval'      => ['filesOnly' => true, 'extensions' => 'jpg,jpeg,png,webp,avif', 'fieldType' => 'radio', 'mandatory' => true, 'tl_class' => 'clr'],
+    'sql'       => "binary(16) NULL",
+];
+
+$GLOBALS['TL_DCA']['tl_content']['fields']['rct_compare_before_label'] = [
+    'label'     => ['Beschriftung vorher', 'Kleines Schild oben links, z. B. „Sept. 2023“ oder „Vorher“'],
+    'inputType' => 'text',
+    'eval'      => ['maxlength' => 64, 'tl_class' => 'w50'],
+];
+
+$GLOBALS['TL_DCA']['tl_content']['fields']['rct_compare_before_alt'] = [
+    'label'     => ['Alternativtext vorher', 'Beschreibung des Vorher-Bildes für Screenreader'],
+    'inputType' => 'text',
+    'eval'      => ['maxlength' => 255, 'tl_class' => 'w50'],
+];
+
+$GLOBALS['TL_DCA']['tl_content']['fields']['rct_compare_after'] = [
+    'label'     => ['Nachher-Bild', 'Liegt rechts vom Regler und gibt das Seitenverhältnis vor.'],
+    'inputType' => 'fileTree',
+    'eval'      => ['filesOnly' => true, 'extensions' => 'jpg,jpeg,png,webp,avif', 'fieldType' => 'radio', 'mandatory' => true, 'tl_class' => 'clr'],
+    'sql'       => "binary(16) NULL",
+];
+
+$GLOBALS['TL_DCA']['tl_content']['fields']['rct_compare_after_label'] = [
+    'label'     => ['Beschriftung nachher', 'Kleines Schild oben rechts, z. B. „Dez. 2026“ oder „Nachher“'],
+    'inputType' => 'text',
+    'eval'      => ['maxlength' => 64, 'tl_class' => 'w50'],
+];
+
+$GLOBALS['TL_DCA']['tl_content']['fields']['rct_compare_after_alt'] = [
+    'label'     => ['Alternativtext nachher', 'Beschreibung des Nachher-Bildes für Screenreader'],
+    'inputType' => 'text',
+    'eval'      => ['maxlength' => 255, 'tl_class' => 'w50'],
+];
+
+$GLOBALS['TL_DCA']['tl_content']['fields']['rct_compare_start'] = [
+    'label'     => ['Startposition (%)', 'Wo der Regler beim Laden steht, 5–95. Leer = Mitte.'],
+    'inputType' => 'text',
+    'eval'      => ['rgxp' => 'natural', 'maxlength' => 2, 'tl_class' => 'w50'],
+];
+
+$GLOBALS['TL_DCA']['tl_content']['fields']['rct_compare_caption'] = [
+    'label'     => ['Bildunterschrift', 'Optional, z. B. Bildquellen. Enter = Zeilenumbruch; erlaubt: &lt;br&gt;, &lt;strong&gt;, &lt;em&gt;'],
+    'inputType' => 'textarea',
+    'eval'      => ['style' => 'height:80px', 'tl_class' => 'clr', 'allowHtml' => true],
+];

@@ -7545,3 +7545,106 @@ html[data-theme="sparta"] .rct-pricing.style-light .rct-pricing-btn.btn-highligh
 @media (prefers-reduced-motion: reduce) {
   .rct-measure__scale, .rct-measure__mark, .rct-measure__ruler::before, .rct-measure__ruler::after { transition: none !important; }
 }
+
+/* ==========================================================================
+   RCT Vorher/Nachher (rct_compare, v1.7.52)
+   Nachher-Bild unten, Vorher-Bild darüber (clip-path bis --rc-pos). Griff + Linie folgen
+   --rc-pos; rct-compare.js setzt den Wert, das Range-Feld liegt unsichtbar darüber
+   (Tastatur/Screenreader, Fokusring am Griff). touch-action: pan-y → senkrecht scrollt die Seite.
+   ========================================================================== */
+.rct-compare-figure { margin: 0; }
+.rct-compare {
+  --rc-pos: 50%;
+  --rc-line: #fff;
+  --rc-accent: var(--rct-accent, #fff);
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--rct-radius, 6px);
+  background: #222;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: ew-resize;
+}
+.rct-compare__img {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+}
+.rct-compare__before {
+  position: absolute; inset: 0;
+  clip-path: inset(0 calc(100% - var(--rc-pos)) 0 0);
+}
+.rct-compare__handle {
+  position: absolute; top: 0; bottom: 0;
+  left: var(--rc-pos);
+  width: 2px;
+  margin-left: -1px;
+  background: var(--rc-line);
+  box-shadow: 0 0 6px rgba(0, 0, 0, .45);
+  pointer-events: none;
+}
+.rct-compare__knob {
+  position: absolute; top: 50%; left: 50%;
+  width: 44px; height: 44px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: rgba(0, 0, 0, .45);
+  border: 2px solid var(--rc-line);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .4);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  transition: transform .2s ease;
+}
+/* zwei Pfeilspitzen ‹ › */
+.rct-compare__knob::before,
+.rct-compare__knob::after {
+  content: '';
+  position: absolute; top: 50%;
+  width: 8px; height: 8px;
+  border: solid var(--rc-line);
+  border-width: 0 0 2px 2px;
+}
+.rct-compare__knob::before { left: 9px;  transform: translateY(-50%) rotate(45deg); }
+.rct-compare__knob::after  { right: 9px; transform: translateY(-50%) rotate(-135deg); }
+.rct-compare.is-dragging .rct-compare__knob { transform: translate(-50%, -50%) scale(1.12); }
+.rct-compare__label {
+  position: absolute; top: 12px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, .55);
+  color: #fff;
+  font-size: .8rem;
+  line-height: 1.3;
+  letter-spacing: .02em;
+  pointer-events: none;
+  transition: opacity .25s ease;
+}
+.rct-compare__label.is-before { left: 12px; }
+.rct-compare__label.is-after  { right: 12px; }
+/* Schild weg, sobald der Regler drüberfährt */
+.rct-compare.hide-before .rct-compare__label.is-before,
+.rct-compare.hide-after  .rct-compare__label.is-after { opacity: 0; }
+.rct-compare__range {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;   /* Maus/Finger macht rct-compare.js, das Feld nur für Tastatur */
+}
+.rct-compare:has(.rct-compare__range:focus-visible) .rct-compare__knob {
+  outline: 3px solid var(--rc-accent);
+  outline-offset: 3px;
+}
+.rct-compare-figure figcaption {
+  margin-top: .6em;
+  font-size: .8rem;
+  opacity: .8;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rct-compare__knob, .rct-compare__label { transition: none; }
+}

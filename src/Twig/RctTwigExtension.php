@@ -24,6 +24,7 @@ class RctTwigExtension extends AbstractExtension implements GlobalsInterface
         'measure_length' => ['de' => 'Länge', 'en' => 'Length'],
         'measure_width' => ['de' => 'Breite', 'en' => 'Width'],
         'measure_weight' => ['de' => 'Gewicht', 'en' => 'Weight'],
+        'compare_slider' => ['de' => 'Vorher/Nachher-Regler', 'en' => 'Before/after slider'],
         'info_panel' => ['de' => 'Info-Panel', 'en' => 'Info panel'],
         'search_open' => ['de' => 'Suche öffnen', 'en' => 'Open search'],
         'close' => ['de' => 'Schließen', 'en' => 'Close'],

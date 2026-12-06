@@ -1,0 +1,24 @@
+{#
+  RCT – rct_compare.html.twig (v1.7.52)
+  Vorher/Nachher: Nachher-Bild unten, Vorher-Bild darüber, per clip-path bis --rc-pos abgeschnitten.
+  rct-compare.js verschiebt --rc-pos per Maus/Finger; das Range-Feld ist für Tastatur und Screenreader
+  (ohne JS bleibt der Schnitt an der Startposition stehen).
+#}
+{% extends '@Contao/content_element/_base.html.twig' %}
+
+{% block content %}
+<figure class="rct-compare-figure">
+  <div class="rct-compare" style="--rc-pos:{{ start }}%;{% if ratioW and ratioH %} aspect-ratio:{{ ratioW }} / {{ ratioH }};{% endif %}">
+    {% if after.src %}<img class="rct-compare__img" src="{{ after.src }}" alt="{{ afterAlt }}"{% if after.w and after.h %} width="{{ after.w }}" height="{{ after.h }}"{% endif %} loading="lazy" decoding="async" draggable="false">{% endif %}
+    <div class="rct-compare__before">
+      {% if before.src %}<img class="rct-compare__img" src="{{ before.src }}" alt="{{ beforeAlt }}"{% if before.w and before.h %} width="{{ before.w }}" height="{{ before.h }}"{% endif %} loading="lazy" decoding="async" draggable="false">{% endif %}
+    </div>
+    {% if beforeLabel %}<span class="rct-compare__label is-before" aria-hidden="true">{{ beforeLabel }}</span>{% endif %}
+    {% if afterLabel %}<span class="rct-compare__label is-after" aria-hidden="true">{{ afterLabel }}</span>{% endif %}
+    <div class="rct-compare__handle" aria-hidden="true"><span class="rct-compare__knob"></span></div>
+    <input class="rct-compare__range" type="range" min="0" max="100" step="1" value="{{ start }}"
+      aria-label="{{ rct_t('compare_slider') }}{% if beforeLabel and afterLabel %}: {{ beforeLabel }} / {{ afterLabel }}{% endif %}">
+  </div>
+  {% if caption %}<figcaption>{{ caption|raw }}</figcaption>{% endif %}
+</figure>
+{% endblock %}
