@@ -5341,7 +5341,8 @@
 @media (max-width: 600px) {
   .rct-gallery[data-cols] { --cols: 2; }
 }
-@media (max-width: 400px) {
+/* v1.7.54: 1 Spalte nur noch auf Mini-Geräten – normale Handys (360–430 px) behalten 2 */
+@media (max-width: 340px) {
   .rct-gallery[data-cols] { --cols: 1; }
 }
 

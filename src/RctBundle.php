@@ -6,7 +6,7 @@ use Symfony\Component\HttpKernel\Bundle\Bundle;
 
 class RctBundle extends Bundle
 {
-    public const VERSION = '1.7.53';
+    public const VERSION = '1.7.54';
 
     public function getPath(): string
     {
