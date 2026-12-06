@@ -72,7 +72,7 @@ class RctGalleryController extends AbstractContentElementController
                 'name'     => $file->name,
                 'alt'      => htmlspecialchars($alt, ENT_QUOTES, 'UTF-8'),
                 'category' => '',
-            ];
+            ] + $this->size($file);
         }
 
         // Bei Einzel-Auswahl: Reihenfolge wie gewählt (keine Sortierung), außer explizit anders
@@ -155,8 +155,22 @@ class RctGalleryController extends AbstractContentElementController
                 'name'     => $file->name,
                 'alt'      => htmlspecialchars($alt, ENT_QUOTES, 'UTF-8'),
                 'category' => $category,
-            ];
+            ] + $this->size($file);
         }
+    }
+
+    /**
+     * v1.7.56: Bildmaße fürs <img> – damit kennt der Browser das Seitenverhältnis schon vor dem
+     * (lazy) Laden und Masonry rechnet nicht mit 0 px hohen Bildern (Firefox lädt Lazy-Bilder
+     * erst kurz vor dem Sichtbarwerden → Galerie war dort ein Stapel dünner Striche).
+     *
+     * @return array{w: int, h: int}
+     */
+    private function size(FilesModel $file): array
+    {
+        $info = @getimagesize($file->getAbsolutePath());
+
+        return ['w' => (int) ($info[0] ?? 0), 'h' => (int) ($info[1] ?? 0)];
     }
 
     private function slugify(string $text): string

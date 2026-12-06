@@ -29,7 +29,7 @@
       <a href="{{ image.path }}" class="rct-gallery-link rct-gallery-open"
          data-src="{{ image.path }}"
          data-alt="{{ image.alt }}">
-        <img src="{{ image.path }}" alt="{{ image.alt }}" loading="lazy" class="rct-gallery-img">
+        <img src="{{ image.path }}" alt="{{ image.alt }}"{% if image.w and image.h %} width="{{ image.w }}" height="{{ image.h }}"{% endif %} loading="lazy" decoding="async" class="rct-gallery-img">
         <span class="rct-gallery-overlay" aria-hidden="true"></span>
       </a>
     </div>
@@ -158,8 +158,23 @@
       if (layout === 'masonry') {
         isoOptions.masonry = { columnWidth: '.rct-gallery-sizer' };
       }
-      imagesLoaded(gridEl, function () {
+      /* v1.7.56: Haben alle Bilder width/height, sofort anordnen – nicht auf imagesLoaded warten
+         (das blockierte in Firefox, bis auch das letzte Lazy-Bild angescrollt war) */
+      var allSized = Array.prototype.every.call(gridEl.querySelectorAll('img'), function (img) {
+        return img.getAttribute('width') && img.getAttribute('height');
+      });
+      (allSized ? function (el, cb) { cb(); } : imagesLoaded)(gridEl, function () {
         var iso = new Isotope(gridEl, isoOptions);
+        /* v1.7.56: Lazy-Bilder, die erst später kommen → neu anordnen (gebündelt pro Frame) */
+        var relayoutPending = false;
+        gridEl.querySelectorAll('img').forEach(function (img) {
+          if (img.complete && img.naturalWidth) return;
+          img.addEventListener('load', function () {
+            if (relayoutPending) return;
+            relayoutPending = true;
+            requestAnimationFrame(function () { relayoutPending = false; iso.layout(); });
+          }, { once: true });
+        });
         wrap.querySelectorAll('.rct-gallery-filter-btn').forEach(function (btn) {
           btn.addEventListener('click', function () {
             wrap.querySelectorAll('.rct-gallery-filter-btn').forEach(function (b) { b.classList.remove('is-active'); });
