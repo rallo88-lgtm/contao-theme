@@ -41,6 +41,7 @@ class RctConfigController extends AbstractBackendController
         'starry'            => 'Starry Planes',
         'datenmeer'         => 'Datenmeer',
         'floss-meer'        => 'Floß im Datenmeer',
+        'wald'              => 'Wald',
     ];
 
     private const DEFAULTS = [

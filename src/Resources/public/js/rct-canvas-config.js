@@ -369,6 +369,30 @@ const RCT_CANVAS_CONFIG = {
     fragmentShader_lineColor:  '#10adcd',
     frameSkip:                 2,            // Raymarching – sparsam
   },
+  // Wald — Buchenwald mit Lichtflecken, Lichtstrahlen und Schwebeteilchen (Ralph 06.12.2026, aus Shader-Labor Exp. 37, BI Ginsterbusch)
+  wald: {
+    vertexShader_amp:          0,
+    vertexShader_seed:         0,
+    vertexShader_freqX:        0,
+    vertexShader_freqY:        0,
+    vertexShader_freqDelta:    0,
+    vertexShader_timeSpeed:    0,
+    vertexShader_density:      [0.06, 0.16],
+    vertexShader_activeColors: [1, 1, 1, 1],
+    vertexShader_bgColor:      '#9fb79a',
+    fragmentWithVertex:        false,
+    shaderMode:                22,
+    fragmentShader_lineCount:  1,
+    fragmentShader_lineWidth:  1.0,
+    fragmentShader_lineSpeed:  0.05,
+    fragmentShader_lineColor:  '#7fb23a',
+    frameSkip:                 1,
+    renderHeight:              900,
+    // params: Waldboden, Grünkraft, Wind, Stammdichte, Tempo, Dunst, Lichtflecken, Lichtstrahlen, Licht klettert, Schwebeteilchen, Hügel, Waldweg
+    params:  [0.3, 0.85, 1, 1, 0.6, 1, 0.2, 0.7, 1, 1, 1.6, 1],
+    // cparams: Himmel/Licht, Dunst, Laub, Waldboden, Rinde, Sonne
+    cparams: ['#e9f2d8', '#9fb79a', '#7fb23a', '#4a3a26', '#9aa0a0', '#ffe6a0'],
+  },
   // Floß im Datenmeer — Datenmeer + Floß/Sofa/Missi als Bilder im Shader, Scroll-Kamera, Hover-Leuchten (Ralph 12.11.2026, aus Shader-Labor Exp. 32; JS: rct-floss-meer.js)
   'floss-meer': {
     vertexShader_amp:          0,

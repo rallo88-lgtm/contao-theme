@@ -359,7 +359,8 @@
 [data-theme="fire"] #gradient-canvas,
 [data-theme="wave"] #gradient-canvas,
 [data-theme="datenmeer"] #gradient-canvas,
-[data-theme="floss-meer"] #gradient-canvas {
+[data-theme="floss-meer"] #gradient-canvas,
+[data-theme="wald"] #gradient-canvas {
   mask-image: none;
   -webkit-mask-image: none;
   opacity: 1.0;
@@ -378,6 +379,7 @@
 [data-theme="starry"] #rct-dots-canvas { display: none; }
 [data-theme="datenmeer"] #rct-dots-canvas { display: none; }
 [data-theme="floss-meer"] #rct-dots-canvas { display: none; }
+[data-theme="wald"] #rct-dots-canvas { display: none; }
 
 /* Toxic Green: Canvas Hintergrundbild + Maske deaktivieren */
 [data-theme="toxic-green"] #gradient-canvas {
@@ -2630,6 +2632,21 @@ body.rct-right-open #right {
   --grad-2: #0a0218;
   --grad-3: #050108;
   --grad-4: #000000;
+}
+
+/* --- Theme: Wald (Ralph 06.12.2026, BI Ginsterbusch) – Buchenwald aus Shader-Labor Exp. 37 --- */
+[data-theme="wald"] {
+  --rct-primary:       #3d7a2e;
+  --rct-primary-light: #7fb23a;
+  --rct-accent:        #a8d86a;
+  --rct-primary-container: rgba(127, 178, 58, 0.14);
+  --rct-sidebar-alpha:     0.6;
+  --rct-main-alpha:        0.0;
+  --rct-bg-dots:           rgba(233, 242, 216, 0.40);
+  --grad-1: #9fb79a;
+  --grad-2: #7fb23a;
+  --grad-3: #4a3a26;
+  --grad-4: #2c3d1c;
 }
 
 /* --- Theme: Datenmeer (Ralph 10.11.2026) – nächtliches Meer aus Lichtpunkten, Mond als Bild oben rechts --- */

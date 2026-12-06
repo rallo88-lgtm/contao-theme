@@ -1893,6 +1893,181 @@ void main() {
     gl_FragColor = vec4(clamp(cOut, 0.0, 1.0), 1.0);
     return;
   }
+  // Modus 22 „Wald“ (aus Shader-Labor Exp. 37 „Viriditas-Wald“, Ralph 06.12.2026, BI Ginsterbusch) – Buchenwald/Eichen in 3 Tiefenreihen, Heightmap-Waldboden mit Weg, Lichtflecken/-strahlen, Schwebeteilchen
+  // params: p0 Waldboden (Horizont), p1 Grünkraft, p2 Wind, p3 Stammdichte, p4 Tempo, p5 Dunst, p6 Lichtflecken, p7 Lichtstrahlen, p8 Licht klettert, p9 Schwebeteilchen, p10 Hügel, p11 Waldweg
+  // cparams: c0 Himmel/Licht, c1 Dunst, c2 Laub, c3 Waldboden, c4 Rinde, c5 Sonne
+  if (u_line_mode > 21.5 && u_line_mode < 22.5) {
+    vec2 uv = gl_FragCoord.xy / resolution.xy;
+    float asp = resolution.x * 1.02 / max(resolution.y * u_px_stretch, 1.0);
+    float t = u_time * 0.001 * u_p4;
+    float x = (uv.x - 0.5) * asp, y = uv.y;
+    float hor = u_p0, g = clamp(u_p1, 0.0, 1.0), wind = u_p2, hill = u_p10;
+    vec3 sunC = u_c5, hazeC = mix(u_c1, u_c0, 0.35);
+    vec2 sunP = vec2(-0.35 * asp, 0.98);
+    vec3 col = mix(u_c1, u_c0, smoothstep(hor - 0.1, 1.0, y));
+    float sd = length(vec2(x, y) - sunP);
+    col += sunC * (0.35 * exp(-sd * 3.0) + 0.25 * exp(-sd * 9.0)) * (0.6 + 0.4 * g);
+    float fc = rct_fbm(vec2(x * 2.2 + t * 0.05 * wind, y * 2.5));   // ferne Kronen, weich im Dunst
+    col = mix(col, mix(hazeC, u_c2 * 0.9, 0.45), smoothstep(0.45, 0.7, fc + (y - 0.5) * 1.1) * g * 0.75);
+    vec3 rd = normalize(vec3(x, y - hor, 1.15));
+    float gz = 1000.0;   // Bodentiefe an diesem Pixel – Stämme dahinter werden verdeckt
+    if (rd.y < 0.0) {   // Gelände: Strahl in wachsenden Schritten abtasten, dann 4× halbieren
+      float tt = 0.5, hit = 0.0;
+      for (int i = 0; i < 32; i++) {
+        vec3 P = rd * tt;
+        if (P.y < (-1.0 + hill * 0.9 * (rct_vnoise((P.xz) * 0.11) + 0.5 * rct_vnoise((P.xz) * 0.27 + 3.1) - 0.75) - 0.07 * u_p11 * smoothstep(1.1, 0.3, abs((P.xz).x - (1.3 * sin(((P.xz).y) * 0.16) + 0.6 * sin(((P.xz).y) * 0.07 + 0.5)))))) { hit = 1.0; break; }
+        tt *= 1.15;
+      }
+      if (hit > 0.5) {
+        float a = tt / 1.15, b = tt;
+        for (int i = 0; i < 7; i++) { float m = 0.5 * (a + b); vec3 Pm = rd * m; if (Pm.y < (-1.0 + hill * 0.9 * (rct_vnoise((Pm.xz) * 0.11) + 0.5 * rct_vnoise((Pm.xz) * 0.27 + 3.1) - 0.75) - 0.07 * u_p11 * smoothstep(1.1, 0.3, abs((Pm.xz).x - (1.3 * sin(((Pm.xz).y) * 0.16) + 0.6 * sin(((Pm.xz).y) * 0.07 + 0.5)))))) b = m; else a = m; }   // 7× halbieren statt 4× (Ralph 06.12.: Treppenkanten)
+        vec3 Pa = rd * a, Pb = rd * b; float da = Pa.y - (-1.0 + hill * 0.9 * (rct_vnoise((Pa.xz) * 0.11) + 0.5 * rct_vnoise((Pa.xz) * 0.27 + 3.1) - 0.75) - 0.07 * u_p11 * smoothstep(1.1, 0.3, abs((Pa.xz).x - (1.3 * sin(((Pa.xz).y) * 0.16) + 0.6 * sin(((Pa.xz).y) * 0.07 + 0.5))))), db = Pb.y - (-1.0 + hill * 0.9 * (rct_vnoise((Pb.xz) * 0.11) + 0.5 * rct_vnoise((Pb.xz) * 0.27 + 3.1) - 0.75) - 0.07 * u_p11 * smoothstep(1.1, 0.3, abs((Pb.xz).x - (1.3 * sin(((Pb.xz).y) * 0.16) + 0.6 * sin(((Pb.xz).y) * 0.07 + 0.5)))));
+        b = mix(a, b, clamp(da / max(da - db, 1e-5), 0.0, 1.0));   // letzter Schritt: linear interpolieren → Treffpunkt sub-pixel-genau
+        vec3 P = rd * b; gz = P.z;
+        float e = 0.06, h0 = (-1.0 + hill * 0.9 * (rct_vnoise((P.xz) * 0.11) + 0.5 * rct_vnoise((P.xz) * 0.27 + 3.1) - 0.75) - 0.07 * u_p11 * smoothstep(1.1, 0.3, abs((P.xz).x - (1.3 * sin(((P.xz).y) * 0.16) + 0.6 * sin(((P.xz).y) * 0.07 + 0.5))))), hx = (-1.0 + hill * 0.9 * (rct_vnoise((P.xz + vec2(e, 0.0)) * 0.11) + 0.5 * rct_vnoise((P.xz + vec2(e, 0.0)) * 0.27 + 3.1) - 0.75) - 0.07 * u_p11 * smoothstep(1.1, 0.3, abs((P.xz + vec2(e, 0.0)).x - (1.3 * sin(((P.xz + vec2(e, 0.0)).y) * 0.16) + 0.6 * sin(((P.xz + vec2(e, 0.0)).y) * 0.07 + 0.5))))), hz = (-1.0 + hill * 0.9 * (rct_vnoise((P.xz + vec2(0.0, e)) * 0.11) + 0.5 * rct_vnoise((P.xz + vec2(0.0, e)) * 0.27 + 3.1) - 0.75) - 0.07 * u_p11 * smoothstep(1.1, 0.3, abs((P.xz + vec2(0.0, e)).x - (1.3 * sin(((P.xz + vec2(0.0, e)).y) * 0.16) + 0.6 * sin(((P.xz + vec2(0.0, e)).y) * 0.07 + 0.5)))));
+        vec3 n = normalize(vec3(-(hx - h0) / e, 1.0, -(hz - h0) / e));
+        float lam = clamp(dot(n, normalize(vec3(-0.5, 0.6, 0.6))), 0.0, 1.0);   // Gegenlicht von links hinten: Kuppen leuchten, Mulden liegen im Schatten
+        vec2 gp = P.xz * 1.3;
+        vec3 gr = u_c3 * (0.55 + 0.45 * rct_fbm(gp * 0.8)) * (0.85 + 0.3 * rct_vnoise(gp * 6.0));   // Laubstreu
+        gr = mix(gr, u_c2 * 0.55, g * 0.35 * smoothstep(0.4, 0.7, rct_fbm(gp * 0.35 + 4.0)));   // Moos
+        float wd = abs(P.x - (1.3 * sin((P.z) * 0.16) + 0.6 * sin((P.z) * 0.07 + 0.5))) + (rct_vnoise(gp * 3.0) - 0.5) * 0.35;   // Abstand zum Weg, Rand ausgefranst
+        float pm = smoothstep(0.95, 0.55, wd) * u_p11;
+        vec3 wegC = mix(u_c3 * 1.8, vec3(0.62, 0.55, 0.44), 0.35) * (0.85 + 0.3 * rct_vnoise(gp * 9.0));   // festgetretene Erde, etwas Sand
+        wegC *= 1.0 - 0.25 * step(0.8, rct_vnoise(gp * 5.0 + 2.0));   // vereinzelt Laub auf dem Weg
+        gr = mix(gr, wegC, pm);
+        gr *= 0.5 + 0.8 * lam;
+        float ao = 1.0;   // Kontaktschatten: dunkler Hof um jeden Stammfuß (Ralph 06.12.) – gleiche Stamm-Würfel wie unten bei den Reihen
+        for (int k = 0; k < 3; k++) {
+          float fk = float(k), sc = mix(2.6, 0.9, fk * 0.5), Zk = fk < 0.5 ? 30.0 : (fk < 1.5 ? 11.0 : 4.5);
+          if (abs(P.z - Zk) > 2.5) continue;
+          float sp = 0.55 / max(u_p3, 0.3), cq = P.x * 1.15 / Zk * sc + fk * 3.7, cell = floor(cq / sp);
+          for (int j = -1; j <= 1; j++) {
+            float id = cell + float(j);
+            float h1 = rct_hash(vec2(id, fk * 7.1)), h2 = rct_hash(vec2(id * 1.3, fk + 2.2));
+            if (h2 < 0.25) continue;
+            float fx = ((id + 0.2 + 0.6 * h1) * sp - fk * 3.7) / sc * Zk / 1.15;
+            if (abs(fx - (1.3 * sin((Zk) * 0.16) + 0.6 * sin((Zk) * 0.07 + 0.5))) < 1.25 * u_p11) continue;
+            float oak = step(rct_hash(vec2(id * 4.3, fk + 11.0)), 0.4);
+            float rw = (0.05 + 0.035 * h2) * 1.6 * (1.0 + 0.22 * oak) / sc * Zk / 1.15;   // Stammradius am Fuß in Welt-Einheiten
+            float dd = max(length(vec2(P.x - fx, (P.z - Zk) * 1.0)) - rw, 0.0);
+            ao *= 1.0 - 0.75 * exp(-dd / (rw * 1.8 + 0.2));
+          }
+        }
+        gr *= ao;
+        float fl = rct_fbm(gp * 1.7 + vec2(t * 0.25 * wind, t * 0.08));   // Sonnentupfer, zittern im Wind
+        float fw = 0.065 + b * 0.004;   // Fleckenkante mit der Entfernung weicher (gegen Flimmern)
+        gr += sunC * smoothstep(0.635 - fw, 0.635 + fw, fl) * smoothstep(0.3, 0.6, rct_fbm(gp * 0.4 + 9.0)) * 2.0 * u_p6 * g * (0.4 + 0.8 * lam);
+        col = mix(gr, hazeC, clamp(1.0 - exp(-b * 0.05 * u_p5), 0.0, 0.88));
+      } else {
+        col = mix(col, hazeC, 0.75);
+      }
+    }
+    for (int k = 0; k < 3; k++) {   // Stammreihen hinten → vorne
+      float fk = float(k);
+      float sc = mix(2.6, 0.9, fk * 0.5), Zk = fk < 0.5 ? 30.0 : (fk < 1.5 ? 11.0 : 4.5);
+      float haze = clamp(mix(0.62, 0.0, fk * 0.5) * u_p5, 0.0, 0.9);
+      float sp = 0.55 / max(u_p3, 0.3);
+      float cx0 = x * sc + fk * 3.7, cell = floor(cx0 / sp);
+      if (gz < Zk - 0.3) continue;   // Hügel davor verdeckt diese Reihe
+      for (int j = -1; j <= 1; j++) {
+        float id = cell + float(j);
+        float h1 = rct_hash(vec2(id, fk * 7.1)), h2 = rct_hash(vec2(id * 1.3, fk + 2.2));
+        if (h2 < 0.25) continue;   // Lücke im Bestand
+        float cx = (id + 0.2 + 0.6 * h1) * sp;
+        vec2 foot = vec2((cx - fk * 3.7) / sc * Zk / 1.15, Zk);
+        if (abs(foot.x - (1.3 * sin((foot.y) * 0.16) + 0.6 * sin((foot.y) * 0.07 + 0.5))) < 1.25 * u_p11) continue;   // auf dem Weg steht kein Baum
+        float base = hor + (-1.0 + hill * 0.9 * (rct_vnoise((foot) * 0.11) + 0.5 * rct_vnoise((foot) * 0.27 + 3.1) - 0.75) - 0.07 * u_p11 * smoothstep(1.1, 0.3, abs((foot).x - (1.3 * sin(((foot).y) * 0.16) + 0.6 * sin(((foot).y) * 0.07 + 0.5))))) * 1.15 / Zk - 0.004;   // Stammfuß auf Geländehöhe
+        if (y < base) continue;
+        float yr = y - base;
+        float h3 = rct_hash(vec2(id * 2.7, fk + 5.3)), px1 = asp / resolution.x;   // px1 = ein Pixel in Bildschirm-Einheiten
+        float oak = step(rct_hash(vec2(id * 4.3, fk + 11.0)), 0.4);   // Baumart: ~40 % Eichen, ~60 % Buchen (Ralph 06.12.: Buchen und Eichen sind gefallen)
+        float bend = (h3 - 0.5) * 0.06 * yr * yr + (0.006 + 0.012 * oak) * sin(yr * (4.0 + 4.0 * oak) + h1 * 6.3);   // jede Buche eigen: Schräglage + leichte Krümmung (fest, kein Wind); Eiche knorriger
+        float cxs = cx + bend * sc;
+        float w = (0.05 + 0.035 * h2) * (1.0 - 0.18 * clamp(yr, 0.0, 1.0)) * (1.0 + 0.6 * exp(-yr * 25.0)) * (1.0 + (0.07 + 0.06 * oak) * sin(yr * 6.0 + h2 * 9.0)) * (1.0 + 0.22 * oak);   // oben schlanker, Wurzelanlauf, leichte Wülste; Eiche kräftiger
+        for (int bi = 0; bi < 2; bi++) {   // zwei Äste je Buche, Bauplan wie dendrite: Ast (flach raus, dann hoch) → Zweige im festen Winkel → Laub an den Spitzen
+          float fb = float(bi), hb = rct_hash(vec2(id + fb * 3.3, fk * 1.7 + 9.0));
+          float by = 0.30 + 0.20 * hb + fb * 0.14 - 0.08 * oak;
+          float side = (fb < 0.5 ? 1.0 : -1.0) * (h3 > 0.5 ? 1.0 : -1.0);
+          float bendB = (h3 - 0.5) * 0.06 * by * by + 0.006 * sin(by * 4.0 + h1 * 6.3);
+          float bl = max((0.20 + 0.12 * hb) / sc, 0.05);   // Mindestlänge – keine Stummel
+          vec2 p = vec2(x, y), S = vec2((cx - fk * 3.7) / sc + bendB, base + by);
+          vec2 M = S + mix(vec2(side * 0.55, 0.35), vec2(side * 0.85, 0.08), oak) * bl * 0.55, E = M + mix(vec2(side * 0.30, 0.75), vec2(side * 0.55, 0.5), oak) * bl * 0.6;   // Buche: erst flach, dann aufwärts · Eiche: weit waagerecht, dann geknickt
+          float bw = w / sc * 0.30;
+          vec2 pa = p - S, ba = M - S; float hq = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);
+          float d = length(pa - ba * hq) - bw * (1.0 - 0.35 * hq);
+          pa = p - M; ba = E - M; hq = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);
+          d = min(d, length(pa - ba * hq) - bw * (0.65 - 0.4 * hq));
+          float leafD = length(p - E);
+          if (fk > 0.5) {   // Zweige nur in den vorderen Reihen (hinten verschluckt sie der Dunst)
+            vec2 bdir = normalize(E - S), nrm = vec2(-bdir.y, bdir.x);
+            for (int ti = 0; ti < 3; ti++) {
+              float ft = float(ti), ht = rct_hash(vec2(id * 3.1 + ft, fb + fk * 4.0));
+              float at = 0.35 + 0.25 * ft;
+              vec2 A = at < 0.5 ? mix(S, M, at * 2.0) : mix(M, E, at * 2.0 - 1.0);
+              float ts = mod(ft, 2.0) < 0.5 ? 1.0 : -1.0;   // abwechselnd oben/unten
+              vec2 T = A + normalize(bdir * 0.9 + nrm * ts * 0.45 + vec2(0.0, 0.55)) * bl * (0.30 - 0.06 * ft) * (0.8 + 0.4 * ht);   // Zweige streben nach oben, nach außen kürzer   // nach außen kürzer (Farnform)
+              pa = p - A; ba = T - A; hq = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);
+              d = min(d, length(pa - ba * hq) - bw * 0.32 * (1.0 - 0.6 * hq));
+              leafD = min(leafD, length(p - T));
+            }
+          }
+          vec3 brk = mix(u_c4, u_c4 * vec3(0.62, 0.56, 0.5), oak) * (0.45 + 0.35 * clamp(-side * 0.5 + 0.5, 0.0, 1.0));   // Sonnenseite heller; Eiche dunkler, bräunlich
+          col = mix(col, mix(brk, hazeC, haze), smoothstep(px1, -px1, d));
+          float lr = bl * 0.2;   // Laubbüschel an Ast- und Zweigspitzen, Menge = Grünkraft
+          float lw = rct_vnoise((p - S) / lr * 1.6 + vec2(sin(t * 1.2 + id) * 0.4 * wind, 0.0));
+          float lm = smoothstep(lr, lr * 0.25, leafD + (lw - 0.5) * lr * 0.9) * g;
+          col = mix(col, mix(mix(u_c2 * 0.5, u_c2 * 1.05, lw) * (1.0 - 0.22 * oak), hazeC, haze), lm * 0.92);   // Eichenlaub etwas dunkler
+        }
+        float u = (cx0 - cxs) / w;   // Stämme stehen still (Ralph 06.12.: Wind-Versatz gab Pixelspringen an den Kanten)
+        float aa = sc * px1 / w;   // ein Pixel in Stamm-Einheiten → weiche Kante
+        if (abs(u) < 1.0 + aa) {
+          float nz = sqrt(max(1.0 - u * u, 0.0));
+          float lam = clamp(-u * 0.6 + nz * 0.55, 0.0, 1.0);   // Licht von links (Sonnenseite)
+          vec3 bark = u_c4 * (0.9 + 0.2 * rct_vnoise(vec2(u * 1.2 + id * 5.0, y * 9.0 * sc)));   // Buchenrinde: glatt
+          float furche = abs(sin(u * 6.0 + id * 2.0 + (rct_fbm(vec2(u * 2.0 + id, yr * sc * 9.0)) - 0.5) * 5.0 + (rct_vnoise(vec2(u * 5.0, yr * sc * 30.0)) - 0.5) * 1.5));   // Eichenrinde: Längsfurchen, unregelmäßig verlaufend (Ralph 06.12.)
+          float platte = rct_vnoise(vec2(u * 4.0 + id * 1.7, yr * sc * 12.0));   // Borke in Platten gebrochen
+          bark = mix(bark, u_c4 * vec3(0.6, 0.55, 0.48) * (0.72 + 0.33 * smoothstep(0.1, 0.65, furche) * (0.6 + 0.4 * platte)), oak);   // Kontrast gedämpft
+          bark *= (0.35 + 0.9 * lam) * (0.55 + 0.45 * nz);
+          vec2 ec = vec2(u * 0.7 + id * 3.1, yr * sc * 5.0);   // Buchen-Augen: dunkle Astnarben, quer liegend
+          vec2 ei = floor(ec), ef = fract(ec) - 0.5;
+          float eh = rct_hash(ei + id);
+          bark *= 1.0 - 0.4 * (1.0 - oak) * step(0.88, eh) * smoothstep(0.3, 0.08, length((ef - vec2((eh - 0.94) * 4.0, 0.0)) * vec2(0.8, 3.2)));   // seltener, länglich, versetzt
+          float ly = base - 0.1 + fract(t * 0.05 * u_p8 + h1) * 1.3;   // Licht klettert den Stamm hoch (Viriditas)
+          bark += sunC * exp(-abs(y - ly) * 9.0) * clamp(0.3 - u, 0.0, 1.0) * 0.6 * u_p8 * (0.4 + 0.6 * g);
+          bark = mix(bark, u_c2 * 0.5, g * 0.5 * exp(-yr * 12.0) * smoothstep(0.2, -0.6, u));   // Moos am Fuß
+          float hw = yr * Zk / 1.15;   // Höhe am Stamm in Welt-Einheiten (1 = Augenhöhe ≈ 1,60 m)
+          bark *= 1.0 - 0.45 * (1.0 - smoothstep(0.0, 0.29, hw));   // Stammfuß dunkler, Verlauf ~45 cm hoch (Ralph 06.12.)
+          col = mix(col, mix(bark, hazeC, haze), smoothstep(1.0 + aa, 1.0 - aa, abs(u)));   // Kante geglättet
+        }
+      }
+    }
+    float lc = rct_fbm(vec2(x * 4.0 + sin(t * 0.4 + y * 3.0) * 0.06 * wind, y * 4.0 - t * 0.02));   // Laubdach vorne
+    float bu = rct_vnoise(vec2(x * 16.0 + sin(t * 0.6 + y * 5.0) * 0.3 * wind, y * 20.0));   // Blattbüschel: ausgefranste Ränder
+    float cm = smoothstep(0.42, 0.6, lc + (y - 0.74) * 1.6 + (bu - 0.5) * 0.3);
+    vec3 leaf = mix(u_c2 * 0.45, u_c2 * 1.15, smoothstep(0.3, 0.8, bu) * 0.7 + 0.3 * rct_vnoise(vec2(x, y) * 40.0 + t * 0.3 * wind));
+    leaf += sunC * 0.25 * smoothstep(0.6, 0.9, rct_vnoise(vec2(x, y) * 25.0 + t * 0.5 * wind));
+    col = mix(col, leaf, cm * g);
+    col = mix(col, u_c4 * 0.35, cm * (1.0 - g) * 0.25);   // kahl: graues Geäst-Schimmern
+    vec2 pd = vec2(x, y) - sunP;   // Lichtstrahlen schräg von der Sonne
+    float shafts = pow(rct_vnoise(vec2(dot(pd, vec2(0.91, 0.41)) * 9.0 + t * 0.1, 0.5)), 3.0);
+    col += sunC * shafts * 0.22 * u_p7 * g * exp(-sd * 0.8);
+    float pt = 0.0;   // Schwebeteilchen (Pollen, Staub): leuchten nur, wo ein Sonnenstrahl sie trifft
+    for (int L = 0; L < 2; L++) {
+      float fl2 = float(L), dens = mix(14.0, 6.0, fl2);
+      vec2 q = vec2(x, y) * dens + vec2(-t * 0.3 * wind * (0.6 + fl2), t * 0.08) + fl2 * 31.7;
+      vec2 cid = floor(q), f = fract(q) - 0.5;
+      float hh = rct_hash(cid + fl2 * 17.0);
+      if (hh > 0.5) continue;
+      vec2 off = (vec2(rct_hash(cid + 3.1), rct_hash(cid + 7.7)) - 0.5) * 0.5 + 0.12 * vec2(sin(t * 1.3 + hh * 40.0), cos(t * 1.1 + hh * 30.0));
+      float r = mix(0.06, 0.13, fl2);
+      pt += smoothstep(r, r * 0.2, length(f - off)) * (0.6 + 0.4 * sin(t * 3.0 + hh * 60.0)) * mix(0.8, 0.45, fl2);
+    }
+    col += sunC * pt * (0.08 + 2.4 * shafts) * g * u_p9;
+    col = col / (1.0 + col * 0.25);
+    col += (rct_hash(gl_FragCoord.xy + fract(t)) - 0.5) / 255.0;
+    gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+    return;
+  }
   gl_FragColor = vec4(color, 1.0);
 }
 `;
