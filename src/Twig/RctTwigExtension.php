@@ -4,6 +4,7 @@ namespace Rallo\ContaoTheme\Twig;
 
 use Contao\PageModel;
 use Doctrine\DBAL\Connection;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Rallo\ContaoTheme\Controller\Backend\RctConfigController;
 use Rallo\ContaoTheme\RctBundle;
@@ -41,7 +42,11 @@ class RctTwigExtension extends AbstractExtension implements GlobalsInterface
         'language' => ['de' => 'Sprache', 'en' => 'Language'],
     ];
 
-    public function __construct(private readonly Connection $db, private readonly RequestStack $requestStack) {}
+    public function __construct(
+        private readonly Connection $db,
+        private readonly RequestStack $requestStack,
+        #[Autowire('%kernel.project_dir%')] private readonly string $projectDir = '',
+    ) {}
 
     public function getGlobals(): array
     {
@@ -54,6 +59,7 @@ class RctTwigExtension extends AbstractExtension implements GlobalsInterface
             new TwigFunction('rct_themes', [$this, 'getAllowedThemes']),
             new TwigFunction('rct_t', [$this, 'translate']),
             new TwigFunction('rct_search_url', [$this, 'searchUrl']),
+            new TwigFunction('rct_favicon', [$this, 'favicon']),
         ];
     }
 
@@ -86,6 +92,24 @@ class RctTwigExtension extends AbstractExtension implements GlobalsInterface
      * rct_search_url(): Adresse der Suchseite im Seitenbaum der aktuellen Seite (z. B. /en/search auf
      * englischen Seiten). Ohne Treffer wie bisher /suche.
      */
+    /**
+     * v1.7.55: Favicon pro Instanz – liegt public/favicon.svg (bzw. .png) in der Instanz,
+     * wird das genommen, sonst das RCT-Standard-Favicon aus dem Bundle.
+     *
+     * @return array{href: string, type: string}
+     */
+    public function favicon(): array
+    {
+        foreach (['svg' => 'image/svg+xml', 'png' => 'image/png'] as $ext => $type) {
+            $file = $this->projectDir . '/public/favicon.' . $ext;
+            if ($this->projectDir !== '' && is_file($file)) {
+                return ['href' => '/favicon.' . $ext . '?v=' . filemtime($file), 'type' => $type];
+            }
+        }
+
+        return ['href' => '/bundles/rct/favicon.svg', 'type' => 'image/svg+xml'];
+    }
+
     public function searchUrl(): string
     {
         $page = $this->currentPage();

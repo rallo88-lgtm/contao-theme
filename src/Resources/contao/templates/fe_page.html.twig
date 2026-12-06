@@ -32,7 +32,8 @@
   </script>
   {% endblock %}
   {{ parent() }}
-  <link rel="icon" type="image/svg+xml" href="/bundles/rct/favicon.svg">
+  {% set rct_fav = rct_favicon() %}
+  <link rel="icon" type="{{ rct_fav.type }}" href="{{ rct_fav.href }}">
   <meta name="theme-color" content="#4a6700">
 {% endblock %}
 
