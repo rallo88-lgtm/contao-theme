@@ -5336,11 +5336,13 @@
   .rct-gallery.cols-5,
   .rct-gallery.cols-6 { --cols: 3; }
 }
+/* v1.7.53: [data-cols] statt nur .rct-gallery – sonst gewann .cols-3 (2 Klassen) und das
+   Handy zeigte weiter 3 winzige Spalten */
 @media (max-width: 600px) {
-  .rct-gallery { --cols: 2; }
+  .rct-gallery[data-cols] { --cols: 2; }
 }
 @media (max-width: 400px) {
-  .rct-gallery { --cols: 1; }
+  .rct-gallery[data-cols] { --cols: 1; }
 }
 
 /* Images */
