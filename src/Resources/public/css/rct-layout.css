@@ -2650,6 +2650,8 @@ body.rct-right-open #right {
 }
 /* Überschriften auf den hellen Artikel-Boxen: Akzent-Hellgrün hat auf Weiß zu wenig Kontrast (1,7:1) → dunkles Waldgrün (7,9:1, WCAG AAA). Dunkle Artikel behalten den Akzent. */
 [data-theme="wald"] #main .mod_article:not(.rct-article-bg-dark) :is(h1, h2, h3, h4, h5, h6) { color: #2d5a1e; }
+[data-theme="wald"] #main .mod_article:not(.rct-article-bg-dark) a:not([class*="btn"]) { color: #2d5a1e; text-decoration: underline; text-underline-offset: 2px; }
+[data-theme="wald"] #main .mod_article:not(.rct-article-bg-dark) a:not([class*="btn"]):hover { color: #1b3a11; }
 
 /* --- Theme: Datenmeer (Ralph 10.11.2026) – nächtliches Meer aus Lichtpunkten, Mond als Bild oben rechts --- */
 [data-theme="datenmeer"] {
